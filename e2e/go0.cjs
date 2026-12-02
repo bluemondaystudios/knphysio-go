@@ -41,7 +41,7 @@ async function open(browser, viewport) {
   await page.getByRole('heading', { name: 'Sign in' }).waitFor();
   check(page.url().includes('#/sign-in'), 'signed out: the sign-in screen');
   await page.screenshot({ path: `${OUT}/go-01-sign-in.png` });
-  await page.getByLabel('Cellphone number or email').fill('082 123 4567');
+  await page.getByLabel('Cellphone number').fill('082 123 4567');
   await page.getByLabel('Password').fill('wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByText("That number (or email) and password don't match.").waitFor();
@@ -99,7 +99,7 @@ async function open(browser, viewport) {
   console.log('a login that isn’t linked yet');
   const nl = await open(browser, { width: 390, height: 844 });
   await nl.page.goto(BASE + '#/sign-in');
-  await nl.page.getByLabel('Cellphone number or email').fill('083 999 9999');
+  await nl.page.getByLabel('Cellphone number').fill('083 999 9999');
   await nl.page.getByLabel('Password').fill('temp-1234-pass');
   await nl.page.getByRole('button', { name: 'Sign in' }).click();
   await nl.page.getByRole('heading', { name: 'Not set up yet' }).waitFor();
@@ -107,11 +107,29 @@ async function open(browser, viewport) {
   check(nl.errors.length === 0, 'no page errors');
   await nl.ctx.close();
 
+  console.log('email sign-in');
+  const em = await open(browser, { width: 390, height: 844 });
+  em.fake.state.me.must_change_password = false;
+  await em.page.goto(BASE + '#/');
+  await em.page.getByRole('heading', { name: 'Sign in' }).waitFor();
+  check((await em.page.getByLabel('Cellphone number').getAttribute('inputmode')) === 'tel', 'the number keypad is the default');
+  await em.page.getByRole('button', { name: 'Use my email instead' }).click();
+  const emailBox = em.page.getByLabel('Email');
+  check((await emailBox.getAttribute('inputmode')) === 'email' && (await emailBox.getAttribute('type')) === 'email', 'switching to email gives the full keyboard');
+  await emailBox.fill('Thabo.Molefe@example.com');
+  await em.page.getByLabel('Password').fill('mine-5678-word');
+  await em.page.screenshot({ path: `${OUT}/go-00-email-sign-in.png` });
+  await em.page.getByRole('button', { name: 'Sign in' }).click();
+  await em.page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ }).waitFor();
+  check(true, 'a patient can sign in with an email');
+  check(em.errors.length === 0, 'no page errors signing in with email');
+  await em.ctx.close();
+
   console.log('desktop');
   const dsk = await open(browser, { width: 1366, height: 768 });
   dsk.fake.state.me.must_change_password = false;
   await dsk.page.goto(BASE + '#/sign-in');
-  await dsk.page.getByLabel('Cellphone number or email').fill('0821234567');
+  await dsk.page.getByLabel('Cellphone number').fill('0821234567');
   await dsk.page.getByLabel('Password').fill('kvnx-5699-sxwe');
   await dsk.page.getByRole('button', { name: 'Sign in' }).click();
   await dsk.page.getByRole('heading', { name: /Good (morning|afternoon|evening), Thabo/ }).waitFor();

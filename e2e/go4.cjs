@@ -34,7 +34,7 @@ async function open(browser, viewport) {
 
 async function signIn(page) {
   await page.goto(BASE + '#/');
-  await page.getByLabel('Cellphone number or email').fill('082 123 4567');
+  await page.getByLabel('Cellphone number').fill('082 123 4567');
   await page.getByLabel('Password').fill('kvnx-5699-sxwe');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('heading', { name: /Good (morning|afternoon|evening), Thabo/ }).waitFor();
