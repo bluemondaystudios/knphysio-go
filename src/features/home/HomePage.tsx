@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { useRequests, useVisits } from '../../lib/api';
+import { useProgrammes, useRequests, useVisits } from '../../lib/api';
+import { FEELING_LABEL, doneToday } from '../../lib/exercises';
 import { sortRequests } from '../../lib/requests';
 import { RequestCard } from '../requests/RequestCard';
 import { friendlyError } from '../../lib/supabase';
@@ -14,6 +15,7 @@ export function HomePage() {
   const me = useMeContext();
   const visits = useVisits();
   const requests = useRequests();
+  const programmes = useProgrammes();
   // Waiting requests, and answers from the last week, so a reply isn't missed
   const recent = sortRequests(requests.data ?? []).filter((r) => r.status === 'waiting' || (r.status !== 'withdrawn' && r.decided_at && Date.now() - Date.parse(r.decided_at) < 7 * 86_400_000));
   const name = greetingName(me.preferred_name || me.first_name);
@@ -41,6 +43,25 @@ export function HomePage() {
         {upcoming.length > 1 ? <Link className="btn btn-link" to="/visits">And {upcoming.length - 1} more booked</Link> : null}
         <Link className="btn btn-primary btn-block ask-btn" to="/request"><Icon name="plus" /> Ask for a home visit</Link>
       </section>
+
+      {programmes.data?.length ? (
+        <section className="section">
+          <h2>Today's exercises</h2>
+          {programmes.data.map((p) => {
+            const done = doneToday(p.sessions);
+            return (
+              <Link key={p.id} to="/exercises" className={`card today-ex${done ? ' is-done' : ''}`}>
+                <span className="today-ex-icon"><Icon name={done ? 'check' : 'dumbbell'} /></span>
+                <span className="today-ex-main">
+                  <strong>{p.title}</strong>
+                  <span className="muted small">{done ? `Done today · felt ${FEELING_LABEL[done.feeling].toLowerCase()}` : `${p.items.length} exercise${p.items.length === 1 ? '' : 's'} · tap when you've done them`}</span>
+                </span>
+                <Icon name="chevron" className="muted" />
+              </Link>
+            );
+          })}
+        </section>
+      ) : null}
 
       {recent.length ? (
         <section className="section">

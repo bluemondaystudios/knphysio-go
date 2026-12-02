@@ -1,5 +1,5 @@
 // A stand-in for Supabase as a patient sees it: sign-in, password change, and the go_* functions.
-// Mirrors supabase/migrations/0012_patient_app.sql and 0013_visit_requests.sql in knphysio-admin. For the walkthroughs only.
+// Mirrors supabase/migrations/0012_patient_app.sql, 0013_visit_requests.sql and 0014_go_exercises.sql in knphysio-admin. For the walkthroughs only.
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 function createFakeGo() {
@@ -19,6 +19,7 @@ function createFakeGo() {
       { id: 'v0', starts_at: at(-6, 9), duration_minutes: 60, kind: 'home_visit', status: 'seen', reason: 'Knee rehab', clinician_name: 'Kabelo Nyalungu', address: '12 Oak Street\nParkrand, Boksburg' },
     ],
     requests: [],
+    programmes: [],
     passwordChanges: 0,
   };
   let user = null;
@@ -49,6 +50,16 @@ function createFakeGo() {
       return json(200, session().user);
     }
     if (path === '/auth/v1/logout') { user = null; return json(204); }
+    // Exercise pictures: signed links, then the picture itself (a drawn placeholder)
+    if (path === '/storage/v1/object/sign/exercise-images' && method === 'POST') {
+      if (!user) return json(401, { message: 'JWT expired' });
+      const allowed = new Set(state.programmes.flatMap((p) => p.items.map((i) => i.image_path)).filter(Boolean));
+      return json(200, input.paths.map((p) => allowed.has(p) ? { path: p, signedURL: `/object/sign/exercise-images/${p}?token=t`, error: null } : { path: p, signedURL: null, error: 'Object not found' }));
+    }
+    if (path.startsWith('/storage/v1/object/sign/exercise-images/')) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#dbeafe"/><circle cx="300" cy="140" r="40" fill="#1d4ed8"/><path d="M300 180 L300 290 M300 210 L230 250 M300 210 L370 250 M300 290 L250 370 M300 290 L350 370" stroke="#1d4ed8" stroke-width="16" stroke-linecap="round"/></svg>';
+      return { status: 200, body: svg, contentType: 'image/svg+xml' };
+    }
     if (path.startsWith('/rest/v1/rpc/')) {
       const fn = path.slice('/rest/v1/rpc/'.length);
       if (!user) return json(401, { message: 'JWT expired' });
@@ -74,6 +85,16 @@ function createFakeGo() {
         const r = state.requests.find((x) => x.id === input.p_request_id && x.status === 'waiting');
         if (!r) return json(400, { message: 'This request has already been answered. Contact the practice to change a booking.', code: 'P0001' });
         Object.assign(r, { status: 'withdrawn', decided_at: now() });
+        return json(200, null);
+      }
+      if (fn === 'go_programmes') return json(200, state.programmes.filter((p) => p.active !== false).map(({ active, ...p }) => ({ ...p, sessions: [...p.sessions].sort((a, b) => b.done_on.localeCompare(a.done_on)) })));
+      if (fn === 'go_log_session' || fn === 'go_undo_session') {
+        const p = state.programmes.find((x) => x.id === input.p_programme_id && x.active !== false);
+        if (!p) return json(400, { message: "This programme isn't active any more. Ask Kabelo for your current exercises.", code: 'P0001' });
+        const ago = Math.round((new Date(new Date().toDateString()) - new Date(`${input.p_done_on}T00:00:00`)) / 86400000);
+        if (ago < 0 || ago > 7) return json(400, { message: 'You can tick off today or the last seven days', code: 'P0001' });
+        p.sessions = p.sessions.filter((x) => x.done_on !== input.p_done_on);
+        if (fn === 'go_log_session') p.sessions.push({ done_on: input.p_done_on, feeling: input.p_feeling, note: input.p_note ?? null });
         return json(200, null);
       }
       if (fn === 'go_password_changed') { state.me.must_change_password = false; return json(200, null); }

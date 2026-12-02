@@ -28,6 +28,8 @@ const PATHS = {
   bank: 'M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 3l9 5H3z',
   idCard: 'M3 5h18v14H3zM7 9h4v4H7zM14 9h4M14 13h3M7 16h10',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  dumbbell: 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12',
+  check: 'M4 12.5 9 17.5 20 6.5',
   droplet: 'M12 2.7 6.3 9.4a8 8 0 1 0 11.4 0z',
   parking: 'M4 3h16v18H4zM9 17V7h4a3 3 0 0 1 0 6H9',
   phone: 'M7 2h10v20H7zM11 18h2',

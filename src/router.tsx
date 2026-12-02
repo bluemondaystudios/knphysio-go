@@ -6,6 +6,7 @@ import { HomePage } from './features/home/HomePage';
 import { VisitsPage } from './features/visits/VisitsPage';
 import { MePage } from './features/me/MePage';
 import { RequestVisitPage } from './features/requests/RequestVisitPage';
+import { ExercisesPage } from './features/exercises/ExercisesPage';
 
 // Hash routes (#/visits) because GitHub Pages can't rewrite deep links to index.html.
 export const router = createHashRouter([
@@ -18,6 +19,7 @@ export const router = createHashRouter([
     ),
     children: [
       { path: '/', element: <HomePage /> },
+      { path: 'exercises', element: <ExercisesPage /> },
       { path: 'visits', element: <VisitsPage /> },
       { path: 'me', element: <MePage /> },
       { path: 'request', element: <RequestVisitPage /> },

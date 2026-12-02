@@ -2,7 +2,7 @@
 // information and nothing else. The patients' tables themselves are closed to this app.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { requireSupabase } from './supabase';
-import type { Me, PreferredTime, Visit, VisitRequest } from './types';
+import type { Feeling, Me, PreferredTime, Programme, Visit, VisitRequest } from './types';
 
 export function useMe(enabled: boolean) {
   return useQuery({
@@ -83,5 +83,54 @@ export function useWithdrawRequest() {
       if (error) throw error;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['requests'] }),
+  });
+}
+
+/** The patient's active home exercise programmes, with the last six weeks of ticks. */
+export function useProgrammes() {
+  return useQuery({
+    queryKey: ['programmes'],
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('go_programmes');
+      if (error) throw error;
+      return data as Programme[];
+    },
+  });
+}
+
+/** Short-lived links to the exercise pictures (the bucket is private; patients can open only their own programme's). */
+export function useExerciseImages(paths: string[]) {
+  const unique = [...new Set(paths)].sort();
+  return useQuery({
+    queryKey: ['exercise-images', unique],
+    enabled: unique.length > 0,
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().storage.from('exercise-images').createSignedUrls(unique, 3600);
+      if (error) throw error;
+      return Object.fromEntries((data ?? []).filter((d) => d.signedUrl && d.path).map((d) => [d.path!, d.signedUrl])) as Record<string, string>;
+    },
+  });
+}
+
+export function useLogSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { programmeId: string; date: string; feeling: Feeling; note: string | null }) => {
+      const { error } = await requireSupabase().rpc('go_log_session', { p_programme_id: v.programmeId, p_done_on: v.date, p_feeling: v.feeling, p_note: v.note });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['programmes'] }),
+  });
+}
+
+export function useUndoSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { programmeId: string; date: string }) => {
+      const { error } = await requireSupabase().rpc('go_undo_session', { p_programme_id: v.programmeId, p_done_on: v.date });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['programmes'] }),
   });
 }

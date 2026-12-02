@@ -22,7 +22,7 @@ async function open(browser, viewport) {
   await ctx.route('https://fake.supabase.co/**', async (route) => {
     const r = route.request();
     const res = fake.handle({ method: r.method(), url: r.url(), body: r.postData() });
-    await route.fulfill({ status: res.status, contentType: 'application/json', body: res.body });
+    await route.fulfill({ status: res.status, contentType: res.contentType ?? 'application/json', body: res.body });
   });
   const page = await ctx.newPage();
   const errors = [];

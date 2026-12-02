@@ -49,3 +49,35 @@ export interface VisitRequest {
   starts_at: string | null;
   clinician_name: string | null;
 }
+
+export type Feeling = 'easy' | 'ok' | 'hard';
+
+export interface ExerciseSession {
+  done_on: string;
+  feeling: Feeling;
+  note: string | null;
+}
+
+export interface ProgrammeExercise {
+  id: string;
+  name: string;
+  instructions: string;
+  image_path: string | null;
+  sets: number | null;
+  reps: number | null;
+  hold_seconds: number | null;
+  frequency: string | null;
+  notes: string | null;
+}
+
+/** An active home exercise programme, from go_programmes() */
+export interface Programme {
+  id: string;
+  title: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  items: ProgrammeExercise[];
+  /** Days ticked off in the last six weeks, newest first */
+  sessions: ExerciseSession[];
+}

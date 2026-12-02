@@ -506,7 +506,7 @@ details > summary { cursor: pointer; min-height: 32px; }
 /* ======================================================================
    KN Physio Go: the patients' app
    ====================================================================== */
-.go-bottomnav { grid-template-columns: repeat(3, 1fr) !important; }
+.go-bottomnav { grid-template-columns: repeat(4, 1fr) !important; }
 .visit { display: grid; gap: 6px; padding: 14px 16px; border-left: 4px solid var(--primary); }
 .visit-big { padding: 18px; border-left-width: 6px; }
 .visit-big .visit-when strong { font-size: 1.35rem; }
@@ -546,3 +546,38 @@ fieldset.field legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .sent-card { display: grid; gap: 6px; justify-items: start; padding: 18px; margin-bottom: 16px; }
 .sent-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gold-light); color: var(--navy); }
 @media (min-width: 900px) { .day-grid { grid-template-columns: repeat(6, 1fr); } .time-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Home exercises */
+.week-card { display: grid; gap: 10px; padding: 16px; }
+.week-card h2 { margin: 0; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; list-style: none; margin: 4px 0 0; padding: 0; }
+.week-day { display: grid; justify-items: center; gap: 4px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; border-radius: 10px; }
+.week-day:active { background: var(--paper); }
+.week-letter { font-size: 0.85rem; color: var(--grey); }
+.week-day.is-today .week-letter { color: var(--navy); font-weight: 700; }
+.week-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--white); color: var(--white); }
+.week-day.is-today .week-dot { border-color: var(--navy); }
+.week-day.is-done .week-dot { background: var(--navy); border-color: var(--navy); }
+.week-day.feel-hard .week-dot { background: #b7791f; border-color: #b7791f; }
+.done-today { color: var(--navy); border-color: var(--navy); }
+.exercise-list { display: grid; gap: 12px; margin-top: 12px; }
+.exercise { display: grid; overflow: hidden; padding: 0; }
+.exercise-img { width: 100%; max-height: 280px; object-fit: contain; background: var(--paper); display: block; }
+.exercise-img.is-loading { height: 180px; }
+.exercise-body { display: grid; gap: 6px; padding: 14px 16px; }
+.exercise-body h3, .exercise-body p { margin: 0; }
+.exercise-n { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border-radius: 50%; background: var(--gold-light); color: var(--navy); font-size: 0.9rem; }
+.exercise-dose { color: var(--navy); font-weight: 600; }
+.exercise-note { padding: 8px 12px; background: var(--paper); border-radius: 10px; font-size: 0.95rem; margin: 0; }
+.exercise-note::before { content: 'Kabelo: '; font-weight: 600; }
+.feel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.feel-btn { display: grid; gap: 2px; min-height: 64px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); font: inherit; color: var(--text); cursor: pointer; }
+.feel-btn .small { color: var(--grey); }
+.feel-btn.is-active { background: var(--tint); border-color: var(--primary-dark); box-shadow: inset 0 0 0 1px var(--primary-dark); color: var(--primary-dark); }
+.feel-btn.feel-hard.is-active { background: #fdf5e6; border-color: #b7791f; box-shadow: inset 0 0 0 1px #b7791f; color: #7a5212; }
+@media (min-width: 900px) { .exercise-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+.today-ex { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: inherit; text-decoration: none; border-left: 4px solid var(--gold); }
+.today-ex.is-done { border-left-color: var(--navy); }
+.today-ex-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold-light); color: var(--navy); flex: none; }
+.today-ex.is-done .today-ex-icon { background: var(--navy); color: var(--white); }
+.today-ex-main { display: grid; flex: 1; min-width: 0; }
