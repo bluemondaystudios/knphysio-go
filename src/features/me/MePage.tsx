@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { Icon } from '../../ui/Icon';
 import { useAuth } from '../auth/AuthProvider';
 import { useMeContext } from '../auth/RequirePatient';
 import { signOut } from '../auth/signOut';
@@ -24,6 +26,7 @@ export function MePage() {
       <p className="muted small">If your phone number or address changes, tell Kabelo so your file is up to date.</p>
       {saved ? <p className="alert alert-info" role="status">Your new password is saved.</p> : null}
       <div className="stack">
+        <Link className="btn btn-primary btn-block" to="/account"><Icon name="invoice" /> Invoices and payments</Link>
         <button type="button" className="btn btn-secondary btn-block" onClick={() => setChanging(true)}>Change password</button>
         <button type="button" className="btn btn-secondary btn-block" onClick={() => void signOut()}>Sign out</button>
       </div>

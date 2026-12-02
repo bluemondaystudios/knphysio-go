@@ -506,7 +506,7 @@ details > summary { cursor: pointer; min-height: 32px; }
 /* ======================================================================
    KN Physio Go: the patients' app
    ====================================================================== */
-.go-bottomnav { grid-template-columns: repeat(3, 1fr) !important; }
+.go-bottomnav { grid-template-columns: repeat(5, 1fr) !important; }
 .visit { display: grid; gap: 6px; padding: 14px 16px; border-left: 4px solid var(--primary); }
 .visit-big { padding: 18px; border-left-width: 6px; }
 .visit-big .visit-when strong { font-size: 1.35rem; }
@@ -521,3 +521,103 @@ details > summary { cursor: pointer; min-height: 32px; }
 .empty-card { padding: 16px; }
 .empty-card p { margin: 0 0 4px; }
 .stack { display: grid; gap: 10px; margin: 12px 0; }
+
+/* Asking for a home visit */
+.ask-btn { margin-top: 12px; }
+fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.field legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.day-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.day-chip { display: grid; gap: 2px; min-height: 56px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); color: var(--text); font: inherit; cursor: pointer; }
+.day-chip span { font-size: 0.9rem; color: var(--grey); }
+.day-chip.is-active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.day-chip.is-active span { color: var(--white); }
+.later-day { display: grid; gap: 4px; margin-top: 10px; font-size: 0.95rem; color: var(--grey); }
+.time-grid { grid-template-columns: repeat(2, 1fr); }
+.time-grid .seg { display: grid; gap: 0; min-height: 56px; }
+.time-grid .seg .small { opacity: 0.8; }
+.request { display: grid; gap: 6px; padding: 14px 16px; border-left: 4px solid var(--gold); }
+.request p { margin: 0; }
+.request-booked { border-left-color: var(--green, #16a34a); }
+.request-declined { border-left-color: #c53030; }
+.request-withdrawn { opacity: 0.75; border-left-color: var(--line); }
+.request-answer { margin: 0; }
+.request-reply { margin: 0; padding: 8px 12px; background: var(--paper); border-radius: 10px; font-size: 0.95rem; }
+.request-reply::before { content: 'Kabelo: '; font-weight: 600; }
+.sent-card { display: grid; gap: 6px; justify-items: start; padding: 18px; margin-bottom: 16px; }
+.sent-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gold-light); color: var(--navy); }
+@media (min-width: 900px) { .day-grid { grid-template-columns: repeat(6, 1fr); } .time-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Home exercises */
+.week-card { display: grid; gap: 10px; padding: 16px; }
+.week-card h2 { margin: 0; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; list-style: none; margin: 4px 0 0; padding: 0; }
+.week-day { display: grid; justify-items: center; gap: 4px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; border-radius: 10px; }
+.week-day:active { background: var(--paper); }
+.week-letter { font-size: 0.85rem; color: var(--grey); }
+.week-day.is-today .week-letter { color: var(--navy); font-weight: 700; }
+.week-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--white); color: var(--white); }
+.week-day.is-today .week-dot { border-color: var(--navy); }
+.week-day.is-done .week-dot { background: var(--navy); border-color: var(--navy); }
+.week-day.feel-hard .week-dot { background: #b7791f; border-color: #b7791f; }
+.done-today { color: var(--navy); border-color: var(--navy); }
+.exercise-list { display: grid; gap: 12px; margin-top: 12px; }
+.exercise { display: grid; overflow: hidden; padding: 0; }
+.exercise-img { width: 100%; max-height: 280px; object-fit: contain; background: var(--paper); display: block; }
+.exercise-img.is-loading { height: 180px; }
+.exercise-body { display: grid; gap: 6px; padding: 14px 16px; }
+.exercise-body h3, .exercise-body p { margin: 0; }
+.exercise-n { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border-radius: 50%; background: var(--gold-light); color: var(--navy); font-size: 0.9rem; }
+.exercise-dose { color: var(--navy); font-weight: 600; }
+.exercise-note { padding: 8px 12px; background: var(--paper); border-radius: 10px; font-size: 0.95rem; margin: 0; }
+.exercise-note::before { content: 'Kabelo: '; font-weight: 600; }
+.feel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.feel-btn { display: grid; gap: 2px; min-height: 64px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); font: inherit; color: var(--text); cursor: pointer; }
+.feel-btn .small { color: var(--grey); }
+.feel-btn.is-active { background: var(--tint); border-color: var(--primary-dark); box-shadow: inset 0 0 0 1px var(--primary-dark); color: var(--primary-dark); }
+.feel-btn.feel-hard.is-active { background: #fdf5e6; border-color: #b7791f; box-shadow: inset 0 0 0 1px #b7791f; color: #7a5212; }
+@media (min-width: 900px) { .exercise-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+.today-ex { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: inherit; text-decoration: none; border-left: 4px solid var(--gold); }
+.today-ex.is-done { border-left-color: var(--navy); }
+.today-ex-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold-light); color: var(--navy); flex: none; }
+.today-ex.is-done .today-ex-icon { background: var(--navy); color: var(--white); }
+.today-ex-main { display: grid; flex: 1; min-width: 0; }
+
+/* Progress and pain check-in */
+.pain-card { display: grid; gap: 10px; padding: 16px; margin-bottom: 8px; }
+.pain-card.is-done { display: flex; align-items: center; gap: 12px; }
+.pain-main { display: grid; flex: 1; min-width: 0; }
+.pain-big { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+.pain-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.pain-btn { min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.pain-btn.is-active, .pain-big { color: var(--white); }
+.pain-btn.is-active.pain-low, .pain-big.pain-low { background: #2f855a; border-color: #2f855a; }
+.pain-btn.is-active.pain-mid, .pain-big.pain-mid { background: #b7791f; border-color: #b7791f; }
+.pain-btn.is-active.pain-high, .pain-big.pain-high { background: #c53030; border-color: #c53030; }
+.pain-ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.pain-words { margin: 0; font-weight: 600; }
+.plan-go { display: grid; gap: 10px; padding: 16px; }
+.plan-go h3 { margin: 0; }
+.plan-go p { margin: 0; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
+.goal-list { margin: 4px 0 0; padding-left: 20px; }
+.goal-list li + li { margin-top: 2px; }
+@media (max-width: 360px) { .pain-scale { grid-template-columns: repeat(6, 1fr); } }
+
+/* Invoices and payments */
+.owed-card { display: grid; gap: 4px; padding: 18px; margin-bottom: 12px; border-left: 4px solid var(--navy); }
+.owed-card.is-owing { border-left-color: #b7791f; }
+.owed-label { font-weight: 600; }
+.owed-amount { font-size: 2rem; color: var(--navy-deep); }
+.bank-card { display: grid; gap: 8px; padding: 16px; margin-bottom: 12px; }
+.bank-card h3 { margin: 0; }
+.bank-rows { display: grid; gap: 6px; margin: 0; }
+.bank-rows > div { display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; }
+.bank-rows dt { color: var(--grey); font-size: 0.9rem; }
+.bank-rows dd { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; word-break: break-word; }
+.invoice-lines .list-row { align-items: flex-start; }
+.totals .owes-row dt, .totals .owes-row dd { font-size: 1.1rem; color: var(--navy-deep); }
+.file-pick { position: relative; overflow: hidden; }
+.file-pick.has-file { border-color: var(--navy); color: var(--navy); }
+.request-reply { display: block; margin-top: 4px; }
+.owe-banner { border-left-color: #b7791f; }

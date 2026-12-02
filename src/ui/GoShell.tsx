@@ -7,6 +7,8 @@ import { useMeContext } from '../features/auth/RequirePatient';
 type Tab = { to: string; label: string; icon: IconName; end?: boolean };
 const TABS: Tab[] = [
   { to: '/', label: 'Home', icon: 'home', end: true },
+  { to: '/exercises', label: 'Exercises', icon: 'dumbbell' },
+  { to: '/progress', label: 'Progress', icon: 'chart' },
   { to: '/visits', label: 'Visits', icon: 'calendar' },
   { to: '/me', label: 'Me', icon: 'person' },
 ];
