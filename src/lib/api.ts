@@ -2,7 +2,10 @@
 // information and nothing else. The patients' tables themselves are closed to this app.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { requireSupabase } from './supabase';
-import type { Feeling, Me, PreferredTime, Programme, Progress, Visit, VisitRequest } from './types';
+import type { BankDetails, Feeling, GoInvoice, InvoiceSplit, Me, PreferredTime, Programme, Progress, ProofSent, Visit, VisitRequest } from './types';
+import type { InvoiceWithDetails } from './invoiceTypes';
+import { MAX_PDF_BYTES, proofFileType, toCents } from './account';
+import { compressPhoto } from './images';
 
 export function useMe(enabled: boolean) {
   return useQuery({
@@ -155,5 +158,76 @@ export function usePainCheckin() {
       if (error) throw error;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['progress'] }),
+  });
+}
+
+/** The patient's issued and cancelled invoices (two years), with what they owe on each. */
+export function useInvoices() {
+  return useQuery({
+    queryKey: ['invoices'],
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('go_invoices');
+      if (error) throw error;
+      return (data as GoInvoice[]).map(toCents);
+    },
+  });
+}
+
+/** One invoice with its lines, payments and claims (the shape the invoice PDF reads). */
+export function useInvoice(id: string | undefined) {
+  return useQuery({
+    queryKey: ['invoice', id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('go_invoice', { p_invoice_id: id });
+      if (error) throw error;
+      const inv = data as InvoiceWithDetails & { split: InvoiceSplit; proofs: ProofSent[] };
+      return { ...inv, split: toCents({ ...inv.split, total_cents: Number(inv.total_cents) }) };
+    },
+  });
+}
+
+export function useBankDetails() {
+  return useQuery({
+    queryKey: ['bank'],
+    staleTime: 60 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('go_bank_details');
+      if (error) throw error;
+      return data as BankDetails;
+    },
+  });
+}
+
+export interface ProofInput {
+  invoiceId: string;
+  amountCents: number;
+  paidOn: string;
+  reference: string | null;
+  note: string | null;
+  file: File;
+}
+
+/** Registers the proof (the database gives the path), then uploads the photo (compressed) or PDF to that path. */
+export function useSendProof() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: ProofInput) => {
+      const type = proofFileType(v.file);
+      if (!type) throw new Error('Send a photo or a PDF of the proof of payment.');
+      if (type === 'pdf' && v.file.size > MAX_PDF_BYTES) throw new Error('That PDF is too big (over 5 MB). Send a screenshot or photo instead.');
+      const body = type === 'jpg' ? await compressPhoto(v.file) : v.file;
+      const sb = requireSupabase();
+      const { data: path, error } = await sb.rpc('go_add_payment_proof', {
+        p_invoice_id: v.invoiceId, p_amount_cents: v.amountCents, p_paid_on: v.paidOn, p_reference: v.reference, p_note: v.note, p_file_type: type,
+      });
+      if (error) throw error;
+      const up = await sb.storage.from('payment-proofs').upload(path as string, body, { contentType: type === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: false });
+      if (up.error) throw new Error("Your details were sent, but the file didn't upload. Check your connection and send it again, or WhatsApp it to Kabelo.");
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['invoices'] });
+      void qc.invalidateQueries({ queryKey: ['invoice'] });
+    },
   });
 }

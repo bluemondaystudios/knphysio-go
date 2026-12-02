@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
-import { useProgrammes, useProgress, useRequests, useVisits } from '../../lib/api';
+import { useInvoices, useProgrammes, useProgress, useRequests, useVisits } from '../../lib/api';
+import { totalOwed } from '../../lib/account';
+import { formatZAR } from '../../lib/money';
 import { painWords, todaysCheckin } from '../../lib/pain';
 import { FEELING_LABEL, doneToday } from '../../lib/exercises';
 import { sortRequests } from '../../lib/requests';
@@ -18,6 +20,8 @@ export function HomePage() {
   const requests = useRequests();
   const programmes = useProgrammes();
   const progress = useProgress();
+  const invoices = useInvoices();
+  const owed = totalOwed(invoices.data ?? []);
   const checkedIn = progress.data ? todaysCheckin(progress.data.checkins) : null;
   // Waiting requests, and answers from the last week, so a reply isn't missed
   const recent = sortRequests(requests.data ?? []).filter((r) => r.status === 'waiting' || (r.status !== 'withdrawn' && r.decided_at && Date.now() - Date.parse(r.decided_at) < 7 * 86_400_000));
@@ -46,6 +50,19 @@ export function HomePage() {
         {upcoming.length > 1 ? <Link className="btn btn-link" to="/visits">And {upcoming.length - 1} more booked</Link> : null}
         <Link className="btn btn-primary btn-block ask-btn" to="/request"><Icon name="plus" /> Ask for a home visit</Link>
       </section>
+
+      {owed.owed > 0 ? (
+        <section className="section">
+          <Link to="/account" className="card today-ex owe-banner">
+            <span className="today-ex-icon"><Icon name="invoice" /></span>
+            <span className="today-ex-main">
+              <strong>You owe {formatZAR(owed.owed)}</strong>
+              <span className="muted small">{owed.count === 1 ? '1 invoice' : `${owed.count} invoices`} · see how to pay</span>
+            </span>
+            <Icon name="chevron" className="muted" />
+          </Link>
+        </section>
+      ) : null}
 
       {progress.data ? (
         <section className="section">

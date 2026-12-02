@@ -122,3 +122,50 @@ export interface Progress {
   measures: OutcomeMeasure[];
   checkins: PainCheckin[];
 }
+
+export type ProofStatus = 'received' | 'accepted' | 'not_found';
+
+export interface ProofSent {
+  id: string;
+  amount_cents: number;
+  paid_on: string;
+  reference?: string | null;
+  status: ProofStatus;
+  reply: string | null;
+  created_at: string;
+}
+
+/** Who owes what on an invoice (the database's invoice_split()) */
+export interface InvoiceSplit {
+  paid_cents: number;
+  scheme_paid_cents: number;
+  patient_paid_cents: number;
+  scheme_expected_cents: number;
+  balance_cents: number;
+  patient_owes_cents: number;
+}
+
+/** One of the patient's invoices, from go_invoices() */
+export interface GoInvoice extends InvoiceSplit {
+  id: string;
+  number: string;
+  status: 'issued' | 'void';
+  bill_to: 'patient' | 'medical_aid';
+  issue_date: string;
+  due_date: string | null;
+  total_cents: number;
+  scheme_name: string | null;
+  void_reason: string | null;
+  first_service: string | null;
+  description: string | null;
+  proofs: ProofSent[];
+}
+
+export interface BankDetails {
+  practice_name: string;
+  bank_name: string | null;
+  account_name: string | null;
+  account_no: string | null;
+  branch_code: string | null;
+  account_type: string | null;
+}

@@ -1,5 +1,5 @@
 // A stand-in for Supabase as a patient sees it: sign-in, password change, and the go_* functions.
-// Mirrors supabase/migrations/0012_patient_app.sql, 0013_visit_requests.sql 0014_go_exercises.sql and 0015_go_progress.sql in knphysio-admin. For the walkthroughs only.
+// Mirrors supabase/migrations/0012_patient_app.sql, 0013_visit_requests.sql 0014_go_exercises.sql and 0015_go_progress.sql and 0016_go_payments.sql in knphysio-admin. For the walkthroughs only.
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 function createFakeGo() {
@@ -23,6 +23,9 @@ function createFakeGo() {
     plans: [],
     measures: [],
     checkins: [],
+    invoices: [],
+    uploads: {},
+    bank: { practice_name: 'Kabelo Nyalungu Physiotherapy', bank_name: 'FNB', account_name: 'KN Physiotherapy', account_no: '62812345678', branch_code: '250655', account_type: 'Cheque' },
     passwordChanges: 0,
   };
   let user = null;
@@ -36,7 +39,8 @@ function createFakeGo() {
     const u = new URL(url);
     const path = u.pathname;
     const json = (status, data) => ({ status, body: data === undefined ? '' : JSON.stringify(data) });
-    const input = body ? JSON.parse(body) : {};
+    let input = {};
+    try { input = body ? JSON.parse(body) : {}; } catch { input = {}; }
     if (path === '/auth/v1/token') {
       if (u.searchParams.get('grant_type') === 'refresh_token') return user ? json(200, session()) : json(400, { error: 'invalid_grant', msg: 'Invalid Refresh Token' });
       const acc = accounts[String(input.email).toLowerCase()];
@@ -62,6 +66,14 @@ function createFakeGo() {
     if (path.startsWith('/storage/v1/object/sign/exercise-images/')) {
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#dbeafe"/><circle cx="300" cy="140" r="40" fill="#1d4ed8"/><path d="M300 180 L300 290 M300 210 L230 250 M300 210 L370 250 M300 290 L250 370 M300 290 L350 370" stroke="#1d4ed8" stroke-width="16" stroke-linecap="round"/></svg>';
       return { status: 200, body: svg, contentType: 'image/svg+xml' };
+    }
+    const up = /^\/storage\/v1\/object\/payment-proofs\/(.+)$/.exec(path);
+    if (up && method === 'POST') {
+      const name = decodeURIComponent(up[1]);
+      const ok = state.invoices.some((i) => i.proofs.some((p) => p.storage_path === name));
+      if (!ok) return json(400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' });
+      state.uploads[name] = (body ?? '').length;
+      return json(200, { Key: `payment-proofs/${name}` });
     }
     if (path.startsWith('/rest/v1/rpc/')) {
       const fn = path.slice('/rest/v1/rpc/'.length);
@@ -89,6 +101,24 @@ function createFakeGo() {
         if (!r) return json(400, { message: 'This request has already been answered. Contact the practice to change a booking.', code: 'P0001' });
         Object.assign(r, { status: 'withdrawn', decided_at: now() });
         return json(200, null);
+      }
+      if (fn === 'go_invoices') return json(200, state.invoices.map((i) => ({
+        id: i.id, number: i.number, status: i.status, bill_to: i.bill_to, issue_date: i.issue_date, due_date: i.due_date, total_cents: i.total_cents,
+        scheme_name: i.membership_snapshot?.scheme_name ?? null, void_reason: i.void_reason, first_service: i.invoice_lines[0]?.service_date ?? null,
+        description: i.invoice_lines.map((l) => l.description).join(', '), proofs: i.proofs.map(({ storage_path, ...p }) => p), ...i.split })));
+      if (fn === 'go_invoice') {
+        const i = state.invoices.find((x) => x.id === input.p_invoice_id);
+        if (!i) return json(400, { message: 'Invoice not found', code: 'P0001' });
+        return json(200, { ...i, proofs: i.proofs.map(({ storage_path, ...p }) => p) });
+      }
+      if (fn === 'go_bank_details') return json(200, state.bank);
+      if (fn === 'go_add_payment_proof') {
+        const i = state.invoices.find((x) => x.id === input.p_invoice_id && x.status === 'issued');
+        if (!i) return json(400, { message: 'Proof of payment can only be sent for one of your open invoices', code: 'P0001' });
+        const id = `pp${i.proofs.length + 1}`;
+        const storage_path = `a1/${id}.${input.p_file_type}`;
+        i.proofs.unshift({ id, amount_cents: input.p_amount_cents, paid_on: input.p_paid_on, reference: input.p_reference, note: input.p_note, status: 'received', reply: null, created_at: now(), storage_path });
+        return json(200, storage_path);
       }
       if (fn === 'go_progress') return json(200, { plans: state.plans, measures: state.measures, checkins: [...state.checkins].sort((a, b) => a.checked_on.localeCompare(b.checked_on)) });
       if (fn === 'go_pain_checkin') {
