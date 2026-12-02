@@ -1,0 +1,25 @@
+import { createHashRouter, Navigate } from 'react-router';
+import { SignInPage } from './features/auth/SignInPage';
+import { RequirePatient } from './features/auth/RequirePatient';
+import { GoShell } from './ui/GoShell';
+import { HomePage } from './features/home/HomePage';
+import { VisitsPage } from './features/visits/VisitsPage';
+import { MePage } from './features/me/MePage';
+
+// Hash routes (#/visits) because GitHub Pages can't rewrite deep links to index.html.
+export const router = createHashRouter([
+  { path: '/sign-in', element: <SignInPage /> },
+  {
+    element: (
+      <RequirePatient>
+        <GoShell />
+      </RequirePatient>
+    ),
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: 'visits', element: <VisitsPage /> },
+      { path: 'me', element: <MePage /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);

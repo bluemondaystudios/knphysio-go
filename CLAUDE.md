@@ -1,0 +1,49 @@
+# KN Physio Go: build context
+
+**KN Physio Go** is the patients' app for Kabelo Nyalungu Physiotherapy, at **app.knphysio.online**. Kabelo's work is moving from a rented practice to **home visits** (developer's decision, from his books: most of his business is house calls), so patients get a light app of their own: their visits, and later their exercises, progress and invoices. It's built by Blue Monday Studios (GitHub org `bluemondaystudios`) beside **KN Physio Administrative** (`bluemondaystudios/knphysio-admin`, admin.knphysio.online), which stays as the practice's records system. Explain choices in plain language; the developer shares updates with a non-technical client.
+
+## Decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Kind of app | Installable web app (PWA), **not** on the Play Store or App Store | Patients are invited; no store listing or reviews; updates reach everyone at once |
+| Database | **The same Supabase project as the admin app** (`zgaolfrbyjciaoawulxm`); all database changes are migrations in **knphysio-admin** (`0012_patient_app.sql` onwards) and tested there | One record per patient, nothing copied |
+| Who gets in | Patients Kabelo invites. Sign-ups stay off. The developer creates the login in Supabase weekly; an admin links it in the admin app (patient page → KN Physio Go) and sends the details on WhatsApp | The practice controls who has access |
+| Logins | **Cellphone number** (or email) and a password. A number becomes `27XXXXXXXXX@phone.knphysio.online`, an address that never receives mail (`src/lib/goLogin.ts`, same rule as `go_login_email()` in the database) | Many patients don't use email; Supabase's free email can't send invites reliably |
+| First sign-in | A temporary password from the practice; the app makes them choose their own (`must_change_password`, `go_password_changed()`) | Only the patient knows their password |
+| What patients see | **Only their own** information, through the `go_*` database functions. No table access, no clinical notes, nothing about other patients or staff. Patients can never be staff (database trigger) | Health information (POPIA) |
+| Look | KN Physio Administrative's blues, system font and logo, with **Go** under the name | Same practice, same feel |
+| Address | `app.knphysio.online` (developer's choice): CNAME `app` → `bluemondaystudios.github.io` | |
+
+## Stack and layout
+
+React 19, Vite, TypeScript (strict), React Router (hash router), `@supabase/supabase-js` v2 (PKCE), TanStack Query, vite-plugin-pwa, Vitest. Plain CSS with the admin app's tokens (`src/styles`). Shared pieces copied from knphysio-admin: `ui/` (Icon, Logo, Sheet, Field, PageHeader, EmptyState, ActionBar), `lib/` (supabase, dates, phone, whatsapp, greeting, goLogin, attempt, useOnline). Keep shared code in step by hand when it changes there.
+
+```
+src/lib/api.ts            go_me, go_visits, change password (the only ways this app reads data)
+src/lib/visits.ts         visit wording: Today/Tomorrow, times, upcoming vs earlier (+ tests)
+src/features/auth/        SignInPage (number or email), ChangePasswordForm, RequirePatient (signed in, linked, own password)
+src/features/home|visits|me
+src/ui/GoShell.tsx        top bar, three tabs (Home, Visits, Me), rail on laptops
+e2e/fakeGo.cjs, go0.cjs   a patient's-eye stand-in for Supabase, and the phase 0 walkthrough
+```
+
+## Phases
+
+- **Phase 0 (done):** sign-in with a cellphone number or email; choose-your-password on first sign-in; a "not set up yet" screen for a login that isn't linked; Home (greeting, next visit, WhatsApp or call Kabelo, emergency number); Visits (coming up, last three months); Me (details, change password, sign out, practice contact). Database: knphysio-admin `0012_patient_app.sql`.
+- **Phase 1:** ask for a home visit (preferred day and time, address, reason); requests appear in the admin app for Kabelo to book or decline.
+- **Phase 2:** home exercises (their programme with pictures, sets and reps; tick sessions done; Kabelo sees who keeps up).
+- **Phase 3:** progress (their scores charted) and a quick pain check-in Kabelo can see.
+- **Phase 4:** invoices and what they owe, banking details, proof of payment upload.
+
+## Setup
+
+1. Database: run knphysio-admin's `0012_patient_app.sql` in the KN Physio project (see that repo's SETUP).
+2. GitHub (this repo): Settings → Pages → Source **GitHub Actions**, custom domain `app.knphysio.online`; Variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the **same** values as knphysio-admin).
+3. DNS (where knphysio.online is managed): CNAME `app` → `bluemondaystudios.github.io`.
+4. Supabase → Authentication → URL configuration: add `https://app.knphysio.online` to the redirect URLs.
+5. Per patient: Supabase → Users → Add user (the login email and temporary password the admin app shows, Auto confirm) → admin app, patient page → KN Physio Go → Link → send the WhatsApp.
+
+## Conventions
+
+Same as the other apps: feature branch; PR and merge only when the developer asks. Before pushing: `npm test`, `npm run typecheck`, the walkthroughs against `vite preview --port 4174`, screenshots at 390×844 and 1366×768. Database changes go in knphysio-admin with tests there. Keep secrets out of chat, the repo and logs.
