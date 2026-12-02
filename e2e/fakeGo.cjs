@@ -1,5 +1,5 @@
 // A stand-in for Supabase as a patient sees it: sign-in, password change, and the go_* functions.
-// Mirrors supabase/migrations/0012_patient_app.sql in knphysio-admin. For the walkthroughs only.
+// Mirrors supabase/migrations/0012_patient_app.sql and 0013_visit_requests.sql in knphysio-admin. For the walkthroughs only.
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 function createFakeGo() {
@@ -18,6 +18,7 @@ function createFakeGo() {
       { id: 'v2', starts_at: at(8, 9), duration_minutes: 60, kind: 'home_visit', status: 'booked', reason: 'Knee rehab', clinician_name: 'Kabelo Nyalungu', address: '12 Oak Street\nParkrand, Boksburg' },
       { id: 'v0', starts_at: at(-6, 9), duration_minutes: 60, kind: 'home_visit', status: 'seen', reason: 'Knee rehab', clinician_name: 'Kabelo Nyalungu', address: '12 Oak Street\nParkrand, Boksburg' },
     ],
+    requests: [],
     passwordChanges: 0,
   };
   let user = null;
@@ -54,12 +55,41 @@ function createFakeGo() {
       if (!user.acc.linked) return json(400, { message: "This login isn't linked to a patient. Contact the practice.", code: 'P0001' });
       if (fn === 'go_me') return json(200, state.me);
       if (fn === 'go_visits') return json(200, state.visits);
+      if (fn === 'go_requests') return json(200, [...state.requests].sort((x, y) => y.created_at.localeCompare(x.created_at)));
+      if (fn === 'go_request_visit') {
+        const fail = (message) => json(400, { message, code: 'P0001' });
+        const t = new Date(); const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+        if (!input.p_date || input.p_date < today) return fail('Choose a day from today onwards');
+        if (new Date(`${input.p_date}T12:00:00`).getDay() === 0) return fail('Home visits are Monday to Saturday. Choose another day.');
+        if (!['morning', 'afternoon', 'late', 'any'].includes(input.p_time)) return fail('Choose a time of day');
+        if (!String(input.p_address ?? '').trim()) return fail('Enter the address for the visit');
+        if (!String(input.p_reason ?? '').trim()) return fail('Tell us briefly what the visit is for');
+        if (state.requests.filter((r) => r.status === 'waiting').length >= 2) return fail("You already have two requests waiting. We'll reply to those first.");
+        const r = { id: `r${state.requests.length + 1}`, preferred_date: input.p_date, preferred_time: input.p_time, address: input.p_address.trim(), reason: input.p_reason.trim(),
+          phone: input.p_phone ?? null, status: 'waiting', reply: null, created_at: now(), decided_at: null, starts_at: null, clinician_name: null };
+        state.requests.push(r);
+        return json(200, r.id);
+      }
+      if (fn === 'go_withdraw_request') {
+        const r = state.requests.find((x) => x.id === input.p_request_id && x.status === 'waiting');
+        if (!r) return json(400, { message: 'This request has already been answered. Contact the practice to change a booking.', code: 'P0001' });
+        Object.assign(r, { status: 'withdrawn', decided_at: now() });
+        return json(200, null);
+      }
       if (fn === 'go_password_changed') { state.me.must_change_password = false; return json(200, null); }
       return json(404, { message: `fake: no function ${fn}` });
     }
     return json(404, { message: `fake: ${method} ${path}` });
   }
-  return { handle, state, accounts };
+  /** The practice answers a request in the admin app (book_visit_request() / decline_visit_request()) */
+  const answer = (id, change) => {
+    const r = state.requests.find((x) => x.id === id);
+    Object.assign(r, { decided_at: now(), ...change });
+    if (change.status === 'booked') {
+      state.visits.push({ id: `v-${id}`, starts_at: change.starts_at, duration_minutes: 60, kind: 'home_visit', status: 'booked', reason: r.reason, clinician_name: change.clinician_name, address: r.address });
+    }
+  };
+  return { handle, state, accounts, answer, at };
 }
 
 module.exports = { createFakeGo };

@@ -20,25 +20,26 @@
 React 19, Vite, TypeScript (strict), React Router (hash router), `@supabase/supabase-js` v2 (PKCE), TanStack Query, vite-plugin-pwa, Vitest. Plain CSS with the admin app's tokens (`src/styles`). Shared pieces copied from knphysio-admin: `ui/` (Icon, Logo, Sheet, Field, PageHeader, EmptyState, ActionBar), `lib/` (supabase, dates, phone, whatsapp, greeting, goLogin, attempt, useOnline). Keep shared code in step by hand when it changes there.
 
 ```
-src/lib/api.ts            go_me, go_visits, change password (the only ways this app reads data)
+src/lib/api.ts            go_me, go_visits, go_requests and asking/withdrawing, change password (the only ways this app reads data)
+src/lib/requests.ts       days on offer, time-of-day wording, the same day checks as the database (+ tests)
 src/lib/visits.ts         visit wording: Today/Tomorrow, times, upcoming vs earlier (+ tests)
 src/features/auth/        SignInPage (number or email), ChangePasswordForm, RequirePatient (signed in, linked, own password)
-src/features/home|visits|me
+src/features/home|visits|me|requests
 src/ui/GoShell.tsx        top bar, three tabs (Home, Visits, Me), rail on laptops
-e2e/fakeGo.cjs, go0.cjs   a patient's-eye stand-in for Supabase, and the phase 0 walkthrough
+e2e/fakeGo.cjs, go0.cjs, go1.cjs   a patient's-eye stand-in for Supabase, and the phase 0 and phase 1 walkthroughs
 ```
 
 ## Phases
 
 - **Phase 0 (done):** sign-in with a cellphone number or email; choose-your-password on first sign-in; a "not set up yet" screen for a login that isn't linked; Home (greeting, next visit, WhatsApp or call Kabelo, emergency number); Visits (coming up, last three months); Me (details, change password, sign out, practice contact). Database: knphysio-admin `0012_patient_app.sql`.
-- **Phase 1:** ask for a home visit (preferred day and time, address, reason); requests appear in the admin app for Kabelo to book or decline.
+- **Phase 1 (done):** ask for a home visit (`/request`: one-tap day for the next six working days or another day up to three months ahead, Monday to Saturday; morning, afternoon, late afternoon or any time; address from their file, editable; reason; best number). At most two waiting. Requests show on Home and Visits with their status (waiting, booked with the time, not possible with Kabelo's message, withdrawn); a waiting one can be withdrawn. In the admin app they appear on Today and under More → Visit requests, to book into the diary (one step) or decline with a message. Database: knphysio-admin `0013_visit_requests.sql` (`go_request_visit()`, `go_withdraw_request()`, `go_requests()`). Rules for days in `src/lib/requests.ts` (tested), same as the database. Walkthrough `e2e/go1.cjs`.
 - **Phase 2:** home exercises (their programme with pictures, sets and reps; tick sessions done; Kabelo sees who keeps up).
 - **Phase 3:** progress (their scores charted) and a quick pain check-in Kabelo can see.
 - **Phase 4:** invoices and what they owe, banking details, proof of payment upload.
 
 ## Setup
 
-1. Database: run knphysio-admin's `0012_patient_app.sql` in the KN Physio project (see that repo's SETUP).
+1. Database: run knphysio-admin's `0012_patient_app.sql`, then `0013_visit_requests.sql`, in the KN Physio project (see that repo's SETUP).
 2. GitHub (this repo): Settings → Pages → Source **GitHub Actions**, custom domain `app.knphysio.online`; Variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the **same** values as knphysio-admin).
 3. DNS (where knphysio.online is managed): CNAME `app` → `bluemondaystudios.github.io`.
 4. Supabase → Authentication → URL configuration: add `https://app.knphysio.online` to the redirect URLs.

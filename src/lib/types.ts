@@ -31,3 +31,21 @@ export interface Visit {
   clinician_name: string | null;
   address: string | null;
 }
+
+export type PreferredTime = 'morning' | 'afternoon' | 'late' | 'any';
+export type RequestStatus = 'waiting' | 'booked' | 'declined' | 'withdrawn';
+
+/** A home visit the patient asked for, from go_requests() */
+export interface VisitRequest {
+  id: string;
+  preferred_date: string;
+  preferred_time: PreferredTime;
+  address: string;
+  reason: string;
+  status: RequestStatus;
+  reply: string | null;
+  created_at: string;
+  decided_at: string | null;
+  starts_at: string | null;
+  clinician_name: string | null;
+}

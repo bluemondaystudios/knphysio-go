@@ -5,6 +5,7 @@ import { GoShell } from './ui/GoShell';
 import { HomePage } from './features/home/HomePage';
 import { VisitsPage } from './features/visits/VisitsPage';
 import { MePage } from './features/me/MePage';
+import { RequestVisitPage } from './features/requests/RequestVisitPage';
 
 // Hash routes (#/visits) because GitHub Pages can't rewrite deep links to index.html.
 export const router = createHashRouter([
@@ -19,6 +20,7 @@ export const router = createHashRouter([
       { path: '/', element: <HomePage /> },
       { path: 'visits', element: <VisitsPage /> },
       { path: 'me', element: <MePage /> },
+      { path: 'request', element: <RequestVisitPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
