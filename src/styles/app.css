@@ -506,7 +506,7 @@ details > summary { cursor: pointer; min-height: 32px; }
 /* ======================================================================
    KN Physio Go: the patients' app
    ====================================================================== */
-.go-bottomnav { grid-template-columns: repeat(4, 1fr) !important; }
+.go-bottomnav { grid-template-columns: repeat(5, 1fr) !important; }
 .visit { display: grid; gap: 6px; padding: 14px 16px; border-left: 4px solid var(--primary); }
 .visit-big { padding: 18px; border-left-width: 6px; }
 .visit-big .visit-when strong { font-size: 1.35rem; }
@@ -581,3 +581,25 @@ fieldset.field legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .today-ex-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold-light); color: var(--navy); flex: none; }
 .today-ex.is-done .today-ex-icon { background: var(--navy); color: var(--white); }
 .today-ex-main { display: grid; flex: 1; min-width: 0; }
+
+/* Progress and pain check-in */
+.pain-card { display: grid; gap: 10px; padding: 16px; margin-bottom: 8px; }
+.pain-card.is-done { display: flex; align-items: center; gap: 12px; }
+.pain-main { display: grid; flex: 1; min-width: 0; }
+.pain-big { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+.pain-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.pain-btn { min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.pain-btn.is-active, .pain-big { color: var(--white); }
+.pain-btn.is-active.pain-low, .pain-big.pain-low { background: #2f855a; border-color: #2f855a; }
+.pain-btn.is-active.pain-mid, .pain-big.pain-mid { background: #b7791f; border-color: #b7791f; }
+.pain-btn.is-active.pain-high, .pain-big.pain-high { background: #c53030; border-color: #c53030; }
+.pain-ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.pain-words { margin: 0; font-weight: 600; }
+.plan-go { display: grid; gap: 10px; padding: 16px; }
+.plan-go h3 { margin: 0; }
+.plan-go p { margin: 0; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
+.goal-list { margin: 4px 0 0; padding-left: 20px; }
+.goal-list li + li { margin-top: 2px; }
+@media (max-width: 360px) { .pain-scale { grid-template-columns: repeat(6, 1fr); } }

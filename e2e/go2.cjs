@@ -62,7 +62,7 @@ function seed(fake) {
   const { ctx, page, fake, errors } = await open(browser, { width: 390, height: 844 });
   seed(fake);
   await signIn(page);
-  check((await page.locator('.go-bottomnav .nav-item').count()) === 4, 'four tabs: Home, Exercises, Visits, Me');
+  check((await page.locator('.go-bottomnav .nav-item').count()) === 5, 'an Exercises tab among the five');
   await page.getByText("3 exercises · tap when you've done them").waitFor();
   check(true, "Home shows today's exercises, not done yet");
   await page.getByRole('link', { name: /Lower back: stage 1/ }).click();

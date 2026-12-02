@@ -81,3 +81,44 @@ export interface Programme {
   /** Days ticked off in the last six weeks, newest first */
   sessions: ExerciseSession[];
 }
+
+export type MeasureKind = 'pain' | 'rom' | 'function';
+export type PlanStatus = 'active' | 'completed' | 'discharged';
+
+/** A treatment plan as the patient sees it (go_progress()) */
+export interface TreatmentPlan {
+  id: string;
+  condition: string;
+  goals: string | null;
+  status: PlanStatus;
+  started_on: string;
+  ended_on: string | null;
+  planned_sessions: number | null;
+  sessions_done: number;
+}
+
+/** A score Kabelo recorded (go_progress(); never his notes on it) */
+export interface OutcomeMeasure {
+  id: string;
+  plan_id: string | null;
+  measured_on: string;
+  kind: MeasureKind;
+  label: string;
+  side: 'left' | 'right' | null;
+  value: number;
+  scale_max: number | null;
+  unit: string | null;
+  created_at: string;
+}
+
+export interface PainCheckin {
+  checked_on: string;
+  pain: number;
+  note: string | null;
+}
+
+export interface Progress {
+  plans: TreatmentPlan[];
+  measures: OutcomeMeasure[];
+  checkins: PainCheckin[];
+}

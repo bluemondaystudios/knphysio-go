@@ -1,5 +1,5 @@
 // A stand-in for Supabase as a patient sees it: sign-in, password change, and the go_* functions.
-// Mirrors supabase/migrations/0012_patient_app.sql, 0013_visit_requests.sql and 0014_go_exercises.sql in knphysio-admin. For the walkthroughs only.
+// Mirrors supabase/migrations/0012_patient_app.sql, 0013_visit_requests.sql 0014_go_exercises.sql and 0015_go_progress.sql in knphysio-admin. For the walkthroughs only.
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 function createFakeGo() {
@@ -20,6 +20,9 @@ function createFakeGo() {
     ],
     requests: [],
     programmes: [],
+    plans: [],
+    measures: [],
+    checkins: [],
     passwordChanges: 0,
   };
   let user = null;
@@ -85,6 +88,14 @@ function createFakeGo() {
         const r = state.requests.find((x) => x.id === input.p_request_id && x.status === 'waiting');
         if (!r) return json(400, { message: 'This request has already been answered. Contact the practice to change a booking.', code: 'P0001' });
         Object.assign(r, { status: 'withdrawn', decided_at: now() });
+        return json(200, null);
+      }
+      if (fn === 'go_progress') return json(200, { plans: state.plans, measures: state.measures, checkins: [...state.checkins].sort((a, b) => a.checked_on.localeCompare(b.checked_on)) });
+      if (fn === 'go_pain_checkin') {
+        if (!Number.isInteger(input.p_pain) || input.p_pain < 0 || input.p_pain > 10) return json(400, { message: 'Choose a number from 0 (no pain) to 10 (worst pain)', code: 'P0001' });
+        const t = new Date(); const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+        state.checkins = state.checkins.filter((c) => c.checked_on !== today);
+        state.checkins.push({ checked_on: today, pain: input.p_pain, note: input.p_note ?? null });
         return json(200, null);
       }
       if (fn === 'go_programmes') return json(200, state.programmes.filter((p) => p.active !== false).map(({ active, ...p }) => ({ ...p, sessions: [...p.sessions].sort((a, b) => b.done_on.localeCompare(a.done_on)) })));

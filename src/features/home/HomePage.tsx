@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { useProgrammes, useRequests, useVisits } from '../../lib/api';
+import { useProgrammes, useProgress, useRequests, useVisits } from '../../lib/api';
+import { painWords, todaysCheckin } from '../../lib/pain';
 import { FEELING_LABEL, doneToday } from '../../lib/exercises';
 import { sortRequests } from '../../lib/requests';
 import { RequestCard } from '../requests/RequestCard';
@@ -16,6 +17,8 @@ export function HomePage() {
   const visits = useVisits();
   const requests = useRequests();
   const programmes = useProgrammes();
+  const progress = useProgress();
+  const checkedIn = progress.data ? todaysCheckin(progress.data.checkins) : null;
   // Waiting requests, and answers from the last week, so a reply isn't missed
   const recent = sortRequests(requests.data ?? []).filter((r) => r.status === 'waiting' || (r.status !== 'withdrawn' && r.decided_at && Date.now() - Date.parse(r.decided_at) < 7 * 86_400_000));
   const name = greetingName(me.preferred_name || me.first_name);
@@ -43,6 +46,19 @@ export function HomePage() {
         {upcoming.length > 1 ? <Link className="btn btn-link" to="/visits">And {upcoming.length - 1} more booked</Link> : null}
         <Link className="btn btn-primary btn-block ask-btn" to="/request"><Icon name="plus" /> Ask for a home visit</Link>
       </section>
+
+      {progress.data ? (
+        <section className="section">
+        <Link to="/progress" className={`card today-ex${checkedIn ? ' is-done' : ''}`}>
+          <span className="today-ex-icon"><Icon name={checkedIn ? 'check' : 'chart'} /></span>
+          <span className="today-ex-main">
+            <strong>{checkedIn ? `Pain today: ${checkedIn.pain}/10` : "How's your pain today?"}</strong>
+            <span className="muted small">{checkedIn ? painWords(checkedIn.pain) : 'A 5-second check-in that helps Kabelo plan your visits'}</span>
+          </span>
+          <Icon name="chevron" className="muted" />
+        </Link>
+        </section>
+      ) : null}
 
       {programmes.data?.length ? (
         <section className="section">

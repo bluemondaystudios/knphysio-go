@@ -2,7 +2,7 @@
 // information and nothing else. The patients' tables themselves are closed to this app.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { requireSupabase } from './supabase';
-import type { Feeling, Me, PreferredTime, Programme, Visit, VisitRequest } from './types';
+import type { Feeling, Me, PreferredTime, Programme, Progress, Visit, VisitRequest } from './types';
 
 export function useMe(enabled: boolean) {
   return useQuery({
@@ -132,5 +132,28 @@ export function useUndoSession() {
       if (error) throw error;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['programmes'] }),
+  });
+}
+
+/** The patient's treatment plans, Kabelo's scores and their own pain check-ins. */
+export function useProgress() {
+  return useQuery({
+    queryKey: ['progress'],
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('go_progress');
+      if (error) throw error;
+      return data as Progress;
+    },
+  });
+}
+
+export function usePainCheckin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { pain: number; note: string | null }) => {
+      const { error } = await requireSupabase().rpc('go_pain_checkin', { p_pain: v.pain, p_note: v.note });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['progress'] }),
   });
 }
