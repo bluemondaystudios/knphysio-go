@@ -621,3 +621,4 @@ fieldset.field legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .file-pick.has-file { border-color: var(--navy); color: var(--navy); }
 .request-reply { display: block; margin-top: 4px; }
 .owe-banner { border-left-color: #b7791f; }
+.login-switch { justify-self: start; padding-left: 0; padding-right: 0; }

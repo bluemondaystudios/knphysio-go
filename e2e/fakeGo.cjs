@@ -8,6 +8,7 @@ function createFakeGo() {
   const accounts = {
     '27821234567@phone.knphysio.online': { id: '00000000-0000-0000-0000-0000000000b1', password: 'kvnx-5699-sxwe', linked: true },
     '27839999999@phone.knphysio.online': { id: '00000000-0000-0000-0000-0000000000b2', password: 'temp-1234-pass', linked: false },
+    'thabo.molefe@example.com': { id: '00000000-0000-0000-0000-0000000000b3', password: 'mine-5678-word', linked: true },
   };
   const state = {
     me: { first_name: 'Thabo', preferred_name: null, last_name: 'Molefe', file_no: 'KN-00001', phone: '082 123 4567', address: '12 Oak Street\nParkrand, Boksburg',

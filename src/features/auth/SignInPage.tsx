@@ -10,6 +10,8 @@ export function SignInPage() {
   const { session } = useAuth();
   const navigate = useNavigate();
   const [login, setLogin] = useState('');
+  // Most patients sign in with their cellphone number (number keypad); some use an email (full keyboard)
+  const [byEmail, setByEmail] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export function SignInPage() {
     e.preventDefault();
     if (!supabase) return;
     const email = goLoginEmail(login);
-    if (!email) return setError('Type your cellphone number (like 082 123 4567) or your email.');
+    if (!email) return setError(byEmail ? 'Type your email, like you@example.com.' : 'Type your cellphone number, like 082 123 4567.');
     setBusy(true);
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -34,9 +36,14 @@ export function SignInPage() {
         <h1>Sign in</h1>
         {!supabase ? <p className="alert alert-warn" role="status">This app isn't connected to its database yet.</p> : null}
         <div className="field">
-          <label htmlFor="login">Cellphone number or email</label>
-          <input id="login" className="input" type="text" inputMode="tel" autoComplete="username" autoCapitalize="none" spellCheck={false}
-            placeholder="082 123 4567" value={login} onChange={(e) => setLogin(e.target.value)} />
+          <label htmlFor="login">{byEmail ? 'Email' : 'Cellphone number'}</label>
+          <input id="login" key={byEmail ? 'email' : 'tel'} className="input" type={byEmail ? 'email' : 'text'} inputMode={byEmail ? 'email' : 'tel'}
+            autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            placeholder={byEmail ? 'you@example.com' : '082 123 4567'} value={login} onChange={(e) => setLogin(e.target.value)} />
+          <button type="button" className="btn btn-link btn-sm login-switch"
+            onClick={() => { setByEmail((v) => !v); setLogin(''); setError(null); setTimeout(() => document.getElementById('login')?.focus(), 0); }}>
+            {byEmail ? 'Use my cellphone number instead' : 'Use my email instead'}
+          </button>
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
